@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BrawlTrack — Tracker Profissional de Brawl Stars</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230063FF'/%3E%3Ctext x='50' y='57' font-size='48' text-anchor='middle' fill='%23FFD400' font-family='Arial'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <nav class="navbar">
+      <div class="nav-left">
+        <div class="logo" title="BrawlTrack">
+          <div class="logo-badge">B</div>
+          <div class="logo-text">BrawlTrack</div>
+        </div>
+        <div class="nav-links">
+          <a class="nav-link" href="#hero">Início</a>
+          <a class="nav-link" href="#search">Buscar</a>
+          <a class="nav-link" href="#dashboard">Dashboard</a>
+        </div>
+      </div>
+      <div class="nav-right">
+        <button id="themeToggle" class="btn btn-ghost" aria-label="Alternar tema">🌙</button>
+      </div>
+    </nav>
+    <header id="hero" class="hero">
+      <div class="hero-inner">
+        <div class="hero-left">
+          <h1 class="hero-title">BrawlTrack — Tracker profissional</h1>
+          <p class="hero-desc">Pesquise por TAG, visualize estatísticas detalhadas, brawlers e progresso — design premium inspirado no Brawl Stars.</p>
+          <div class="cta-row">
+            <a href="#search" class="btn btn-primary">Pesquisar TAG do jogador</a>
+            <button id="clearBtn" class="btn btn-ghost">Limpar</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-card neon">
+            <div class="player-preview">
+              <div class="avatar-skeleton"></div>
+              <div class="player-info-skel">
+                <div class="skel short"></div>
+                <div class="skel long"></div>
+              </div>
+            </div>
+            <div class="sparkles"></div>
+          </div>
+        </div>
+      </div>
+      <canvas id="particles" class="particles"></canvas>
+    </header>
+    <section id="search" class="search-section">
+      <div class="container">
+        <div class="search-card glass">
+          <div class="search-left">
+            <h2>Buscar jogador por TAG</h2>
+            <p class="muted">Digite a TAG do jogador (ex: #8CG8LUJ). Substitua o # por %23 ao construir a URL — o código faz isso automaticamente.</p>
+            <div class="search-controls">
+              <input id="tagInput" type="text" placeholder="#TAG do jogador" aria-label="Tag do jogador" />
+              <div class="buttons">
+                <button id="searchBtn" class="btn btn-accent">Pesquisar</button>
+                <button id="resetBtn" class="btn btn-ghost">Limpar</button>
+              </div>
+            </div>
+            <div id="messages" class="messages" aria-live="polite"></div>
+          </div>
+          <div class="search-right">
+            <div id="loader" class="loader hidden" aria-hidden="true"></div>
+            <div class="hint">
+              <strong>Como usar:</strong>
+              <ul>
+                <li>Coloque sua API KEY no arquivo script.js (ver comentários).</li>
+                <li>Pesquise pela TAG do jogador (começando com #) e pressione Pesquisar.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="dashboard" class="dashboard-section">
+      <div class="container">
+        <div id="playerCard" class="player-card glass hidden">
+          <div class="player-top">
+            <div class="player-avatar">
+              <img id="playerIcon" src="" alt="Ícone do jogador" />
+            </div>
+            <div class="player-main">
+              <h3 id="playerName">Nome do jogador</h3>
+              <p id="playerTag" class="muted">Tag</p>
+              <div class="trophies-row">
+                <div class="trophy current"><div class="label">Troféus</div><div id="playerTrophies" class="value">0</div></div>
+                <div class="trophy highest"><div class="label">Maior</div><div id="playerHighest" class="value">0</div></div>
+                <div class="trophy xp"><div class="label">Nível XP</div><div id="playerXp" class="value">0</div></div>
+              </div>
+              <div id="clubInfo" class="club-info muted"></div>
+            </div>
+          </div>
+          <div class="player-stats">
+            <div class="stats-left">
+              <h4>Estatísticas gerais</h4>
+              <div class="stat-grid">
+                <div class="stat"><div class="stat-label">Vitórias 3v3</div><div id="victories3v3" class="stat-value">—</div></div>
+                <div class="stat"><div class="stat-label">Vitórias Solo</div><div id="soloVictories" class="stat-value">—</div></div>
+                <div class="stat"><div class="stat-label">Vitórias Duo</div><div id="duoVictories" class="stat-value">—</div></div>
+                <div class="stat"><div class="stat-label">Média troféus</div><div id="avgTrophies" class="stat-value">—</div></div>
+              </div>
+              <h4>Progresso da conta</h4>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+                <div id="progressText" class="progress-text muted">—</div>
+              </div>
+            </div>
+            <div class="stats-right">
+              <h4>Brawlers (clique para expandir)</h4>
+              <div id="brawlersGrid" class="brawlers-grid"></div>
+            </div>
+          </div>
+          <div class="player-bottom">
+            <div class="charts"><canvas id="miniChart" width="400" height="140"></canvas></div>
+            <div class="footer-row muted">Dados obtidos via API oficial do Brawl Stars — autenticação com Bearer token é necessária.</div>
+          </div>
+        </div>
+        <div id="notFound" class="notfound hidden glass">
+          <h3>Jogador não encontrado</h3>
+          <p>Verifique a TAG e tente novamente. Se o erro persistir, verifique se sua API KEY está correta e vinculada ao IP (restrição de IP possível).</p>
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>© <span id="year"></span> BrawlTrack — Projeto de portfólio</div>
+        <div class="social muted">Design inspirado em Brawl Stars • API: developer.brawlstars.com</div>
+      </div>
+    </footer>
+  </div>
+  <script src="script.js" defer></script>
+</body>
+</html>
