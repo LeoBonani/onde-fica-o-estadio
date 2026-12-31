@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Onde Fica o Estádio?</title>
+<meta name="description" content="5 estádios. 5 chutes. Descubra onde você está. Um jogo de adivinhar estádios de futebol pela vista de satélite.">
+<!-- endereço oficial na Cloudflare: se trocar, atualize também a constante LINK_DO_JOGO em jogo.js -->
+<link rel="canonical" href="https://onde-fica-o-estadio.leonardobnn284.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Onde Fica o Estádio?">
+<meta property="og:title" content="Onde Fica o Estádio?">
+<meta property="og:description" content="5 estádios. 5 chutes. Descubra onde você está. Um jogo de adivinhar estádios de futebol pela vista de satélite.">
+<meta property="og:url" content="https://onde-fica-o-estadio.leonardobnn284.workers.dev/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:url" content="https://onde-fica-o-estadio.leonardobnn284.workers.dev/">
+<meta name="twitter:title" content="Onde Fica o Estádio?">
+<meta name="twitter:description" content="5 estádios. 5 chutes. Descubra onde você está. Um jogo de adivinhar estádios de futebol pela vista de satélite.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="tela-inicio">
+  <header class="topo">
+    <span class="selo">SETOR SATÉLITE · FILA DE CIMA</span>
+    <h1>Onde fica<br>o <span class="amarelo">estádio?</span></h1>
+    <p>5 estádios. 5 chutes. Descubra onde você está.</p>
+  </header>
+  <noscript><section class="ingresso cartao aviso-inicial"><h2>Sem JavaScript, sem jogo</h2>
+  <p>Este jogo precisa de JavaScript pra funcionar. Ative no navegador e recarregue a página.</p></section></noscript>
+  <section class="ingresso cartao aviso-inicial" id="aviso-inicial" role="alert" hidden>
+    <span class="serie">Transmissão interrompida</span>
+    <h2>O jogo não arrancou</h2>
+    <p>Algo travou na abertura. Recarrega a página que costuma resolver; seu progresso salvo continua aqui.</p>
+    <button class="btn btn-amarelo" id="btn-recarregar-inicial">Recarregar a página</button>
+  </section>
+  <div class="grade">
+    <section class="ingresso cartao" aria-labelledby="titulo-diario">
+      <span class="serie" id="serie-diario">Ingresso nº —</span>
+      <span class="carimbo" id="carimbo-diario" hidden>Carimbado</span>
+      <h2 id="titulo-diario">Desafio do dia</h2>
+      <p id="texto-diario">Cinco estádios sorteados pra hoje. Os mesmos pra todo mundo. Uma chance só, sem replay.</p>
+      <div class="meta">
+        <span>Sequência <b id="meta-sequencia">0</b></span>
+        <span>Melhor <b id="meta-melhor-sequencia">0</b></span>
+        <span>Próximo em <b id="meta-contagem">--:--:--</b></span>
+      </div>
+      <button class="btn btn-amarelo btn-bloco" id="btn-diario">Jogar o desafio de hoje</button>
+    </section>
+    <section class="ingresso cartao" aria-labelledby="titulo-stats">
+      <span class="serie">Carteirinha do torcedor</span>
+      <h2 id="titulo-stats">Seus números</h2>
+      <div class="stats">
+        <div><div class="num" id="stat-partidas">0</div><div class="rot">Partidas</div></div>
+        <div><div class="num" id="stat-melhor-diario">—</div><div class="rot">Melhor no diário</div></div>
+        <div><div class="num" id="stat-melhor-brasil">—</div><div class="rot">Melhor no Brasil</div></div>
+        <div><div class="num" id="stat-melhor-mundo">—</div><div class="rot">Melhor no Mundo</div></div>
+      </div>
+      <div class="picote"><p style="font-size:14.5px">Acertou o gramado, 5.000 pontos. Errou o continente, a conta despenca. Dica custa 500, use com juízo.</p></div>
+    </section>
+    <section class="ingresso cartao larga" aria-labelledby="titulo-livre">
+      <span class="serie">Bilheteria · partidas livres</span>
+      <h2 id="titulo-livre">Jogar sem compromisso</h2>
+      <p>Escolhe o relógio e entra em campo. Partida livre não mexe na sua sequência do diário.</p>
+      <div class="relogio-opcoes" role="radiogroup" aria-label="Tempo por rodada">
+        <label><input type="radio" name="relogio" value="0" checked><span>Sem relógio</span></label>
+        <label><input type="radio" name="relogio" value="90"><span>90 s por rodada</span></label>
+        <label><input type="radio" name="relogio" value="30"><span>30 s, no sufoco</span></label>
+      </div>
+      <div class="modos">
+        <div class="modo"><h3>Brasil</h3><p>25 estádios daqui, da Vila Belmiro ao Mangueirão. Errou por pouco, ainda pontua.</p>
+          <button class="btn btn-verde btn-bloco" id="btn-brasil">Jogar no Brasil</button></div>
+        <div class="modo"><h3>Mundo</h3><p>60 estádios no planeta inteiro. De Wembley a La Bombonera, sem sair do sofá.</p>
+          <button class="btn btn-vermelho btn-bloco" id="btn-mundo">Jogar no Mundo</button></div>
+      </div>
+      <div id="continuar-wrap" hidden style="margin-top:16px">
+        <button class="btn btn-amarelo btn-bloco" id="btn-continuar">Continuar a partida que ficou aberta</button>
+      </div>
+    </section>
+    <section class="ingresso cartao" aria-labelledby="titulo-ranking">
+      <span class="serie">Quadro de honra da arquibancada · todo mundo junto</span>
+      <h2 id="titulo-ranking">Ranking global</h2>
+      <div class="abas" role="tablist" aria-label="Ranking global por modo">
+        <button role="tab" data-aba="diario" aria-selected="true">Desafio do dia</button>
+        <button role="tab" data-aba="brasil" aria-selected="false">Brasil</button>
+        <button role="tab" data-aba="mundo" aria-selected="false">Mundo</button>
+      </div>
+      <div class="ranking-topo">
+        <p class="ranking-status" id="ranking-status" role="status" aria-live="polite">Carregando o ranking global…</p>
+        <button class="btn btn-pequeno" id="btn-atualizar-ranking" type="button">Atualizar</button>
+      </div>
+      <div id="ranking-corpo"><p class="vazio">Carregando o ranking global…</p></div>
+    </section>
+    <section class="ingresso cartao" aria-labelledby="titulo-como">
+      <span class="serie">Regulamento resumido</span>
+      <h2 id="titulo-como">Como joga</h2>
+      <div class="como">
+        <div><b>1. Olha de cima</b><p>Você vê o estádio por satélite, sem nome, sem placa, sem mover a câmera.</p></div>
+        <div><b>2. Finca a bandeirinha</b><p>Abre o mapa, marca onde acha que fica e confirma o palpite.</p></div>
+        <div><b>3. Confere o placar</b><p>Quanto mais perto do gramado, mais pontos. Cinco rodadas, 25.000 no máximo.</p></div>
+      </div>
+    </section>
+  </div>
+  <footer class="rodape">Satélite: Powered by Esri · Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community · Mapa: Powered by Esri · Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community · Sem a chave da ArcGIS, ou se a API falhar, o jogo usa as imagens de reserva que acompanham o jogo.<br>Feito pra jogar no grupo e discutir depois.</footer>
+</main>
+
+<section id="tela-jogo" hidden aria-label="Partida em andamento">
+  <div id="vista-satelite" aria-label="Vista de satélite do estádio, sem rótulos">
+    <img id="img-satelite" alt="Vista de satélite do estádio, de cima, sem nome e sem rótulos">
+    <div id="mapa-satelite" hidden></div>
+    <div class="carregando" id="carregando-satelite" hidden>Carregando a vista do satélite…</div>
+    <div class="atribuicao" id="atribuicao-satelite">Powered by Esri | Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community</div>
+  </div>
+  <div class="hud" aria-live="polite">
+    <div class="linha1"><span id="hud-rodada">Rodada 1/5</span><span id="hud-modo">Mundo</span></div>
+    <div class="pontos"><span id="hud-pontos">0</span><small> pts</small></div>
+    <div class="tempo" id="hud-tempo" hidden>1:30</div>
+  </div>
+  <div class="acoes-topo">
+    <button class="btn btn-amarelo" id="btn-dica" aria-label="Pedir uma dica, desconta 500 pontos">Dica −500</button>
+    <button class="btn" id="btn-sair" aria-label="Sair da partida e voltar ao início">Sair</button>
+  </div>
+  <div class="dicas" id="dicas" aria-live="polite"></div>
+  <button class="btn btn-amarelo" id="btn-abrir-mapa" aria-label="Abrir o mapa para marcar o palpite">Abrir mapa</button>
+  <div class="minimapa" id="minimapa">
+    <div id="mapa-palpite" class="mapa-mundo" role="application" aria-label="Mapa para marcar seu palpite. Clique ou toque para fincar a bandeirinha. Arraste para mover e use os botões de mais e menos para aproximar."></div>
+    <div class="rodape-mapa">
+      <button class="btn" id="btn-fechar-mapa" aria-label="Fechar o mapa e voltar à vista de satélite">Voltar</button>
+      <button class="btn btn-verde" id="btn-confirmar" disabled aria-label="Confirmar o palpite marcado no mapa">Finca a bandeirinha primeiro</button>
+    </div>
+  </div>
+  <div class="aviso-mapa" id="aviso-mapa" role="alert">
+    <div class="ingresso">
+      <span class="serie">Transmissão interrompida</span>
+      <h2>Sem imagem do satélite</h2>
+      <p>Não conseguimos carregar a vista do estádio, nem a imagem de reserva do jogo. Tenta de novo; se continuar, recarrega a página.</p>
+      <button class="btn btn-amarelo btn-bloco" id="btn-tentar-mapa">Tentar de novo</button>
+      <button class="btn btn-bloco" id="btn-aviso-inicio" style="margin-top:10px">Voltar ao início</button>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay-resultado" hidden>
+  <section class="ingresso" aria-labelledby="res-recado">
+    <span class="serie" id="res-serie">Rodada 1 de 5</span>
+    <span class="carimbo" id="res-carimbo">Conferido</span>
+    <div class="recado" id="res-recado">Na boca do gol!</div>
+    <div class="nome-estadio" id="res-nome"></div>
+    <div class="local-estadio" id="res-local"></div>
+    <p class="curiosidade" id="res-curiosidade"></p>
+    <div class="placar">
+      <div><div class="rot">Distância do chute</div><div class="valor" id="res-distancia">—</div></div>
+      <div><div class="rot">Pontos da rodada</div><div class="valor" id="res-pontos">0</div></div>
+    </div>
+    <div class="mapa-caixa mapa-mundo" id="mapa-resultado" aria-label="Mapa com seu palpite e o estádio de verdade"></div>
+    <div class="botoes-final"><button class="btn btn-amarelo" id="btn-proxima">Próxima rodada</button></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay-final" hidden>
+  <section class="ingresso" aria-labelledby="fin-titulo">
+    <span class="serie" id="fin-serie">Súmula da partida</span>
+    <span class="carimbo" id="fin-carimbo">Fim de jogo</span>
+    <div class="titulo-final" id="fin-titulo">Titular</div>
+    <div class="total-final"><span id="fin-total">0</span><span style="opacity:.55"> / 25.000</span></div>
+    <div class="quadrados" id="fin-quadrados" aria-hidden="true"></div>
+    <div class="mapa-caixa mapa-mundo" id="mapa-final" aria-label="Mapa com os cinco palpites da partida"></div>
+    <ul class="resumo-rodadas" id="fin-resumo"></ul>
+    <section class="envio-ranking" aria-labelledby="fin-ranking-titulo">
+      <h3 id="fin-ranking-titulo">Ranking global</h3>
+      <p style="font-size:14.5px;line-height:1.45">Carimba seu apelido no quadro de todo mundo. Só o apelido e os palpites da partida vão pro servidor, que confere a pontuação.</p>
+      <form class="apelido" id="form-apelido">
+        <input type="text" id="input-apelido" maxlength="18" placeholder="Seu apelido pro ranking global" aria-label="Seu apelido para o ranking global" autocomplete="off">
+        <button class="btn btn-verde" type="submit" id="btn-salvar-ranking">Enviar pro ranking global</button>
+      </form>
+      <p class="ranking-status" id="fin-ranking-status" role="status" aria-live="polite"></p>
+      <div class="ranking-corpo-final" id="fin-ranking-corpo"></div>
+    </section>
+    <p class="contagem" id="fin-contagem" hidden></p>
+    <div class="botoes-final">
+      <button class="btn btn-amarelo" id="btn-compartilhar">Compartilhar resultado</button>
+      <button class="btn" id="btn-de-novo">Jogar de novo</button>
+      <button class="btn" id="btn-inicio">Voltar ao início</button>
+    </div>
+  </section>
+</div>
+
+<main id="tela-debug" hidden>
+  <section class="ingresso">
+    <span class="serie">Modo conferência · ?debug=1</span>
+    <h2 class="anton" style="font-size:34px;text-transform:uppercase;margin:6px 0 4px">Todos os estádios</h2>
+    <p id="debug-resumo" style="margin-bottom:14px"></p>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>#</th><th>Estádio</th><th>Cidade</th><th>País</th><th>Latitude</th><th>Longitude</th><th>Conferir</th></tr></thead>
+      <tbody id="debug-corpo"></tbody></table>
+    </div>
+    <div class="botoes-final"><a class="btn btn-amarelo" href="./" id="debug-voltar">Voltar ao jogo</a></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="estadios.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
