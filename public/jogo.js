@@ -14,12 +14,11 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 /* ===== CONFIGURAÇÃO DO MAPA · ArcGIS/Esri oficial =====
    A chave pública da ArcGIS (ARCGIS_API_KEY) mora em config.js, pra
-   atualizar o jogo sem apagar a chave colada. Com a chave vazia, ou se
-   a API falhar, o jogo usa as imagens locais de reserva (assets/) e
-   continua jogável. */
-const ARCGIS_SATELITE_URL = "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=";
+   atualizar o jogo sem apagar a chave colada. A chave vale pros mapas
+   de palpite, resultado e final; a vista do estadio e sempre a imagem
+   local tratada. Com a chave vazia, ou se a API falhar, os mapas usam
+   a imagem local de reserva (assets/) e o jogo continua jogavel. */
 const ARCGIS_RUAS_URL = "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/streets/static/tile/{z}/{y}/{x}?token=";
-const ATRIBUICAO_SATELITE = 'Powered by <a href="https://www.esri.com/en-us/home" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
 const ATRIBUICAO_RUAS = 'Powered by <a href="https://www.esri.com/en-us/home" target="_blank" rel="noopener">Esri</a> | Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community';
 
 /* os estádios moram em estadios.js */
@@ -30,9 +29,10 @@ var TOTAL_RODADAS=5, PONTOS_MAX=5000, CUSTO_DICA=500;
 var ESCALAS={diario:14917,brasil:4000,mundo:14917};
 var NOMES_MODO={diario:"Desafio do dia",brasil:"Brasil",mundo:"Mundo"};
 var EPOCA_DIARIO=Date.UTC(2026,0,1); /* desafio #1 em 1º de janeiro de 2026 */
-/* imagens locais de reserva: a vista de cada estadio e o mapa-mundi acompanham
-   o jogo. Sem a chave da ArcGIS, ou se os tiles oficiais falharem (chave
-   invalida, rede, cota), o jogo cai pra elas e continua jogavel. */
+/* imagens locais tratadas: a vista de cada estadio (nome/logo borrados) e o
+   mapa-mundi acompanham o jogo. A vista do estadio usa sempre a imagem
+   local; o mapa-mundi e a reserva dos mapas quando nao ha chave da
+   ArcGIS ou os tiles oficiais falham. */
 var FOTOS_SATELITE=[
 "assets/sat/00.jpg","assets/sat/01.jpg","assets/sat/02.jpg","assets/sat/03.jpg","assets/sat/04.jpg","assets/sat/05.jpg",
 "assets/sat/06.jpg","assets/sat/07.jpg","assets/sat/08.jpg","assets/sat/09.jpg","assets/sat/10.jpg","assets/sat/11.jpg",
@@ -136,8 +136,7 @@ var ranking=ler("ofe_ranking",{diario:[],brasil:[],mundo:[]});
 /* ===== partida ===== */
 var partida=null; /* {modo,relogio,ids,rodada,resultados,dicasRodada,pino,dataDiario,numero} */
 var mapaPalpite=null,mapaResultado=null,mapaFinal=null;
-var mapaSatelite=null,camadaSatelite=null,vigiaSatelite=null,sateliteOnline=false;
-var arcgisSateliteFalhou=false,arcgisRuasFalhou=false; /* por sessao: nao insiste num servico que ja falhou */
+var arcgisRuasFalhou=false; /* por sessao: nao insiste num servico que ja falhou */
 var intervaloRelogio=null,segundosRestantes=0,timerSatelite=null,sateliteCarregou=false;
 var reduzMovimento=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -523,58 +522,14 @@ function desenharRodadaNoMapa(mapa,r){
  mapa.pino(est.lat,est.lng,"bola");
  if(r.palpite)mapa.pino(r.palpite[0],r.palpite[1],"bandeirinha");
 }
-/* vista de satelite: com a chave, tiles oficiais World Imagery travados no
-   zoom 17, sem arrastar, sem zoom e sem rotulos; sem chave ou se os tiles
-   falharem, entra a imagem local de reserva do estadio. */
+/* vista de satelite: sempre a imagem local tratada do estadio (nome e
+   logo borrados, enquadramento conferido), igual pra todo mundo e sem
+   depender de rede. A atribuicao da Esri fica visivel no canto. Os mapas
+   de palpite, resultado e final continuam oficiais ArcGIS/Esri com a
+   chave, e sem chave caem pro mapa local. */
 function carregarSatelite(){
  if(!partida)return;
- var chip=$("carregando-satelite");
- sateliteCarregou=false;
- chip.hidden=false;
- $("aviso-mapa").classList.remove("mostra");
- clearTimeout(timerSatelite);
- if(vigiaSatelite){vigiaSatelite.cancelar();vigiaSatelite=null}
- if(temChaveArcGIS()&&!arcgisSateliteFalhou&&window.L)carregarSateliteOnline();
- else carregarSateliteLocal();
-}
-function carregarSateliteOnline(){
- var est=estadioAtual(),chip=$("carregando-satelite");
- sateliteOnline=true;
- $("img-satelite").hidden=true;
- $("atribuicao-satelite").hidden=true; /* a atribuicao do Leaflet fica visivel no mapa */
- $("mapa-satelite").hidden=false;
- if(!mapaSatelite){
-   mapaSatelite=L.map($("mapa-satelite"),{
-     zoomControl:false,attributionControl:true,
-     dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,
-     keyboard:false,touchZoom:false,
-     minZoom:17,maxZoom:17,zoomSnap:1,
-     fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false
-   });
-   mapaSatelite.attributionControl.setPrefix(false);
-   mapaSatelite.attributionControl.setPosition("bottomleft");
-   camadaSatelite=L.tileLayer(urlComChave(ARCGIS_SATELITE_URL),{
-     minZoom:17,maxZoom:17,keepBuffer:1,attribution:ATRIBUICAO_SATELITE
-   }).addTo(mapaSatelite);
- }
- mapaSatelite.invalidateSize({animate:false});
- mapaSatelite.setView([est.lat,est.lng],17,{animate:false});
- vigiaSatelite=vigiarCamada(camadaSatelite,function(){
-   arcgisSateliteFalhou=true;
-   sateliteOnline=false;
-   if(partida)carregarSateliteLocal();
- },function(){
-   sateliteCarregou=true; chip.hidden=true;
-   $("aviso-mapa").classList.remove("mostra");
- });
-}
-function carregarSateliteLocal(){
- if(!partida)return;
  var img=$("img-satelite"),chip=$("carregando-satelite");
- sateliteOnline=false;
- $("mapa-satelite").hidden=true;
- $("atribuicao-satelite").hidden=false;
- img.hidden=false;
  sateliteCarregou=false;
  chip.hidden=false;
  $("aviso-mapa").classList.remove("mostra");
@@ -1195,7 +1150,6 @@ function atualizarInicio(){
 function voltarInicio(){
  pararRelogio();
  clearTimeout(timerSatelite);
- if(vigiaSatelite){vigiaSatelite.cancelar();vigiaSatelite=null}
  $("aviso-mapa").classList.remove("mostra");
  partida=null;
  $("tela-jogo").hidden=true;
@@ -1269,11 +1223,6 @@ $("minimapa").addEventListener("transitionend",function(){
 });
 window.addEventListener("resize",function(){
  [mapaPalpite,mapaResultado,mapaFinal].forEach(function(m){if(m)m.ajustar()});
- if(mapaSatelite&&sateliteOnline&&partida&&!$("tela-jogo").hidden){
-   var est=estadioAtual();
-   mapaSatelite.invalidateSize({animate:false});
-   mapaSatelite.setView([est.lat,est.lng],17,{animate:false});
- }
 });
 var diaNaTela=hojeBrasilia();
 setInterval(function(){
