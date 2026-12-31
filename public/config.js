@@ -9,4 +9,4 @@
 
    Com a chave vazia, ou se a API falhar, o jogo usa as imagens locais
    de reserva (pasta assets/) e continua jogável. */
-const ARCGIS_API_KEY = "";
+const ARCGIS_API_KEY = "AAPTa93Rf9oiWkJzwDhP1EmyQ4A..k4KKpRkuLbifDM8r7CxPbjvllFNIr1J8l4EXxq3NPliDIsoGkO_i3YkzoB0uZTbskvThGq4_SUtlYKK0Tz_Yw1cmJHQo0DJOwGFohbIsAWRR7LyzZ4BMrmyjgtb7j6gc90lkCZmwNRAuyPh8u7ekmyAy_QH-kR110YANg77O_3MhLCkLDcxseND62VXm2WN2hbyT57uMGOQn13zp2blAX5Isohi6ryvFBLUFs_oe3uY7kH2Y16tu1rN2pabKoYPLAT1_KhcmInSZ";
